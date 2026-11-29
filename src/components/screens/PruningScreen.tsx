@@ -246,8 +246,9 @@ export function PruningScreen({
         type="file"
         accept="image/*"
         capture="environment"
-        className="sr-only"
-        aria-label="Chụp hoặc chọn ảnh góc cắt tỉa"
+        tabIndex={-1}
+        aria-hidden="true"
+        className="hidden"
         onChange={(e) => {
           void handleFileChange(e.target.files?.[0]);
         }}
@@ -267,7 +268,7 @@ export function PruningScreen({
               }}
             />
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2" aria-live="polite" aria-atomic="true">
                 <StatusPill
                   tone={levelTone}
                   icon={

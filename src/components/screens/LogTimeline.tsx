@@ -33,6 +33,7 @@ import {
 interface LogTimelineProps {
   targetId: string;
   allLogs: Log[];
+  emptyHeadingLevel?: 'h2' | 'h3';
   onAddLog: () => void;
   onDeleteLog: (log: Log) => void;
   onDeleteBatch: (batchId: string) => void;
@@ -57,6 +58,7 @@ const LOG_ICONS: Record<LogType, typeof Sprout> = {
 export function LogTimeline({
   targetId,
   allLogs,
+  emptyHeadingLevel = 'h2',
   onAddLog,
   onDeleteLog,
   onDeleteBatch,
@@ -77,6 +79,7 @@ export function LogTimeline({
     return (
       <EmptyState
         illustration="logs"
+        headingLevel={emptyHeadingLevel}
         title="Chưa có nhật ký chăm sóc"
         description="Ghi lại các lần bón phân, phun thuốc, tưới nước hoặc đo pH để theo dõi lịch sử và cảnh báo thời gian cách ly."
         action={
@@ -103,6 +106,8 @@ export function LogTimeline({
             title = `${title} · ${supply?.name ?? (log.fertilizerKind ? FERT_KIND_LABEL[log.fertilizerKind] : '')}`;
           } else if (log.type === 'do-ph' && typeof log.soilPh === 'number') {
             title = `${title} · pH ${formatNumberVN(log.soilPh, 1)}`;
+          } else if (supply) {
+            title = `${title} · ${supply.name}`;
           }
 
           const metaParts: string[] = [formatDateVN(log.date)];

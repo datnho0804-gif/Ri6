@@ -241,6 +241,8 @@ export function OverviewScreen({
       {/* Season banner + compact switch + recommendations (renders immediately for fast LCP & low CLS) */}
       <Banner
         tone={season === 'kho' ? 'season' : 'info'}
+        asRegion
+        headingLevel="h2"
         icon={season === 'kho' ? <Sun className="w-6 h-6" /> : <CloudRain className="w-6 h-6" />}
         title={`${seasonMeta.label} · ${seasonMeta.monthsText}`}
         action={
@@ -255,6 +257,7 @@ export function OverviewScreen({
             </Button>
             <Button
               variant="text"
+              aria-expanded={showAllSeasonTips}
               onClick={() => setShowAllSeasonTips((v) => !v)}
               className="px-2.5 whitespace-nowrap"
             >

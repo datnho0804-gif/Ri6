@@ -17,8 +17,10 @@ import {
 } from '../lib/ai/memory';
 import { tombstoneBatch } from '../lib/batchLogs';
 import { nowUTC, todayVN } from '../lib/date';
+import { buildExport } from '../lib/exportImport';
 import { splitFromLotA as splitFromLotAPure } from '../lib/lotSplit';
-import type { SyncState } from '../lib/merge';
+import { mergeState, type SyncState } from '../lib/merge';
+import { createGitHubClient } from '../lib/sync/github';
 import { filterTrees } from '../lib/treeFilters';
 import type {
   AiMemory,
@@ -272,7 +274,6 @@ export function useOrchardData(
         }
 
         try {
-          const { createGitHubClient } = await import('../lib/sync/github');
           const client = createGitHubClient({
             token: s.githubToken.trim(),
             repo: s.dataRepo.trim(),
@@ -560,10 +561,7 @@ export function useOrchardData(
 
   const exportBackupJson = useCallback(
     async (includePhotos: boolean): Promise<string> => {
-      const [{ buildExport }, snapshot] = await Promise.all([
-        import('../lib/exportImport'),
-        getOrchardStateSnapshot(),
-      ]);
+      const snapshot = await getOrchardStateSnapshot();
       let photoData: Record<string, string> | undefined;
 
       if (includePhotos) {
@@ -590,10 +588,7 @@ export function useOrchardData(
 
   const applyImportedBackup = useCallback(
     async (incoming: SyncState, photoData?: Record<string, string>) => {
-      const [{ mergeState }, local] = await Promise.all([
-        import('../lib/merge'),
-        getOrchardStateSnapshot(),
-      ]);
+      const local = await getOrchardStateSnapshot();
       const merged = mergeState(local, incoming);
 
       let blobRecords: Array<{ id: string; blob: Blob }> = [];

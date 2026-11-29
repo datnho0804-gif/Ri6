@@ -6,6 +6,7 @@ export interface EmptyStateProps {
   description: string;
   illustration?: 'durian' | 'logs' | 'camera';
   action?: ReactNode;
+  headingLevel?: 'h2' | 'h3';
   className?: string;
 }
 
@@ -77,14 +78,16 @@ export function EmptyState({
   description,
   illustration = 'durian',
   action,
+  headingLevel = 'h2',
   className = '',
 }: EmptyStateProps) {
+  const Heading = headingLevel;
   return (
     <Card padding="lg" className={`text-center flex flex-col items-center ${className}`}>
       <div className="w-20 h-20 rounded-pill bg-primary-container text-primary flex items-center justify-center mb-4">
         <Illustration variant={illustration} />
       </div>
-      <h3 className="text-title font-bold text-text">{title}</h3>
+      <Heading className="text-title font-bold text-text">{title}</Heading>
       <p className="text-body text-text-2 mt-1.5 max-w-md">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </Card>

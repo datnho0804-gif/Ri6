@@ -1,5 +1,5 @@
 import { RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { TouchEvent as ReactTouchEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -15,7 +15,7 @@ export interface PhotoLightboxProps {
 }
 
 /**
- * Full-screen photo viewer with two-finger pinch-to-zoom, accessible zoom buttons,
+ * Full-screen photo viewer with two-finger pinch-to-zoom, accessible zoom buttons & keyboard (+/- / 0),
  * Esc focus trap, and Android Back closing via history.state (DESIGN §5 & §6).
  */
 export function PhotoLightbox(props: PhotoLightboxProps) {
@@ -38,6 +38,23 @@ function PhotoLightboxContent({
   useOverlayBack(true, onClose);
 
   const clampScale = (next: number) => Math.min(4, Math.max(1, Number(next.toFixed(2))));
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        setScale((s) => clampScale(s + 0.5));
+      } else if (e.key === '-') {
+        e.preventDefault();
+        setScale((s) => clampScale(s - 0.5));
+      } else if (e.key === '0') {
+        e.preventDefault();
+        setScale(1);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   const handleTouchStart = (e: ReactTouchEvent<HTMLDivElement>) => {
     if (e.touches.length === 2) {
@@ -69,7 +86,7 @@ function PhotoLightboxContent({
       aria-modal="true"
       aria-label={caption ?? 'Xem ảnh toàn màn hình'}
       tabIndex={-1}
-      className="fixed inset-0 z-60 bg-text flex flex-col focus:outline-none animate-fade-in"
+      className="fixed inset-0 z-60 bg-text flex flex-col overflow-hidden overscroll-contain focus:outline-none animate-fade-in"
     >
       <div className="flex items-center justify-between gap-2 px-3 py-2 safe-top bg-hero-scrim-top text-on-primary">
         <div className="min-w-0 flex-1 px-1">
@@ -77,6 +94,9 @@ function PhotoLightboxContent({
           {subcaption && <div className="text-caption opacity-90 truncate tabular-nums">{subcaption}</div>}
         </div>
         <div className="flex items-center gap-1 shrink-0">
+          <span className="sr-only" aria-live="polite" aria-atomic="true">
+            Tỷ lệ phóng đại {Math.round(scale * 100)}%
+          </span>
           <IconButton
             variant="scrim"
             label="Thu nhỏ ảnh"
@@ -108,14 +128,14 @@ function PhotoLightboxContent({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="flex-1 overflow-auto flex items-center justify-center p-4 touch-pan-x touch-pan-y"
+        className="flex-1 overflow-auto overscroll-contain flex items-center justify-center p-4 touch-pan-x touch-pan-y"
       >
         <img
           src={src}
           alt={caption ?? 'Ảnh cây sầu riêng'}
           decoding="async"
           style={{ transform: `scale(${scale})`, transformOrigin: 'center center' }}
-          className="max-w-full max-h-full object-contain rounded-sm transition-transform duration-150"
+          className="max-w-full max-h-full object-contain rounded-sm transition-transform duration-150 motion-reduce:transition-none"
         />
       </div>
     </div>

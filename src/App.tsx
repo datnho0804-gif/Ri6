@@ -160,6 +160,7 @@ export function App() {
     open: boolean;
     fixedTargetId?: string;
     fixedTargetLabel?: string;
+    initialSupplyId?: string;
   }>(() => ({
     open: !isDesignShowcaseUrl() && getShortcutAction() === 'log',
   }));
@@ -662,6 +663,19 @@ export function App() {
     !isMobileFullDetail &&
     (activeView === 'overview' || activeView === 'trees');
 
+  // WCAG 2.4.2: Keep SPA document.title aligned with active view/detail screen
+  const pageDocumentTitle = activeMobileTree
+    ? `${activeMobileTree.label || activeMobileTree.code} — Sổ Tay Vườn Ri6`
+    : isMobileLotADetail
+      ? 'Lô A · Cây kiến thiết — Sổ Tay Vườn Ri6'
+      : barTitle === 'Vườn Ri6'
+        ? 'Sổ Tay Vườn Ri6 — Lộc Tấn, Đồng Nai'
+        : `${barTitle} — Sổ Tay Vườn Ri6`;
+
+  useEffect(() => {
+    document.title = pageDocumentTitle;
+  }, [pageDocumentTitle]);
+
   return (
     <div
       className={[
@@ -671,6 +685,10 @@ export function App() {
         .filter(Boolean)
         .join(' ')}
     >
+      <a href="#main-content" className="skip-link">
+        Chuyển đến nội dung chính
+      </a>
+
       {!designShowcaseOpen && (
         <NavRail
           activeView={activeView}
@@ -682,7 +700,7 @@ export function App() {
 
       {/* Mobile full-screen Tree Profile or Lot A Detail */}
       {activeMobileTree ? (
-        <main className="flex-1 w-full">
+        <main id="main-content" tabIndex={-1} className="flex-1 w-full focus:outline-none">
           <Suspense
             fallback={
               <div className="p-4 space-y-4">
@@ -730,7 +748,7 @@ export function App() {
           </Suspense>
         </main>
       ) : isMobileLotADetail && orchard.lotA ? (
-        <main className="flex-1 w-full">
+        <main id="main-content" tabIndex={-1} className="flex-1 w-full focus:outline-none">
           <Suspense
             fallback={
               <div className="p-4 space-y-4">
@@ -802,8 +820,10 @@ export function App() {
           />
 
           <main
+            id="main-content"
+            tabIndex={-1}
             className={[
-              'flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4',
+              'flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 focus:outline-none',
               designShowcaseOpen ? 'pb-10' : 'main-safe-bottom',
             ].join(' ')}
           >
@@ -1035,6 +1055,13 @@ export function App() {
                     trees={orchard.trees}
                     lotA={orchard.lotA}
                     logs={orchard.logs}
+                    onRecordSupplyPurchase={(supplyId) => {
+                      closeAllOverlays();
+                      setLogSheetTarget({
+                        open: true,
+                        initialSupplyId: supplyId,
+                      });
+                    }}
                   />
                 </Suspense>
               )}
@@ -1084,13 +1111,14 @@ export function App() {
         </div>
       )}
 
-      {/* Persistent Single & Batch Log Form BottomSheet (T02 AC5) */}
+      {/* Persistent Single & Batch Log Form BottomSheet (T02 AC5 & SPEC M4 Ghi giá mua) */}
       {logSheetTarget.open && (
         <Suspense fallback={null}>
           <LogFormSheet
             open={logSheetTarget.open}
             fixedTargetId={logSheetTarget.fixedTargetId}
             fixedTargetLabel={logSheetTarget.fixedTargetLabel}
+            initialSupplyId={logSheetTarget.initialSupplyId}
             trees={orchard.trees}
             lotACount={lotACount}
             existingLogs={orchard.logs}

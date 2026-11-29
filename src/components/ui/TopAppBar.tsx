@@ -138,7 +138,11 @@ export function TopAppBar({
         )}
 
         <div className="flex-1 min-w-0">
-          <h1 className="text-headline font-bold text-text leading-tight truncate">{title}</h1>
+          {preview ? (
+            <div className="text-headline font-bold text-text leading-tight truncate">{title}</div>
+          ) : (
+            <h1 className="text-headline font-bold text-text leading-tight truncate">{title}</h1>
+          )}
           {subtitle && (
             <p className="text-caption text-text-3 leading-tight truncate tabular-nums">
               {subtitle}

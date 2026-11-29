@@ -79,8 +79,9 @@ export function QuickPhotoSheet({
         type="file"
         accept="image/*"
         capture="environment"
-        className="sr-only"
-        aria-label="Chọn hoặc chụp ảnh tuần cho cây"
+        tabIndex={-1}
+        aria-hidden="true"
+        className="hidden"
         onChange={(e) => {
           void handleFileChange(e.target.files?.[0]);
         }}

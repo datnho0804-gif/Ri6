@@ -42,7 +42,7 @@ export function Dialog({
 
   const content = (
     <div
-      className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-scrim backdrop-blur-xs animate-fade-in"
+      className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-scrim overflow-hidden overscroll-contain backdrop-blur-xs animate-fade-in"
       onMouseDown={(e) => {
         if (dismissOnBackdrop && e.target === e.currentTarget) {
           onClose();
@@ -57,7 +57,7 @@ export function Dialog({
         aria-describedby={subtitle ? descId : undefined}
         tabIndex={-1}
         className={[
-          'dialog-panel w-full bg-surface rounded-xl shadow-e2 flex flex-col overflow-hidden focus:outline-none animate-screen-enter',
+          'dialog-panel w-full bg-surface rounded-xl shadow-e2 flex flex-col overflow-hidden overscroll-contain focus:outline-none animate-screen-enter',
           maxWidthClass,
         ].join(' ')}
       >
