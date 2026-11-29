@@ -47,19 +47,21 @@ export function DateField({
             disabled
               ? 'bg-surface-2 border border-dashed border-outline-strong cursor-not-allowed'
               : error
-                ? 'bg-surface border-2 border-danger'
-                : 'bg-surface border border-outline-strong focus-within:border-2 focus-within:border-primary',
+                ? 'bg-surface border-2 border-danger focus-within:outline-3 focus-within:outline-danger focus-within:outline-offset-2'
+                : 'bg-surface border border-outline-strong focus-within:border-2 focus-within:border-primary focus-within:outline-3 focus-within:outline-primary focus-within:outline-offset-2',
           ].join(' ')}
         >
           <div className="min-w-0 flex-1 pointer-events-none">
-            <span
+            <label
+              htmlFor={id}
               className={`block text-label font-semibold leading-tight ${
                 error ? 'text-danger' : 'text-text-3'
               }`}
             >
               {label}
-            </span>
+            </label>
             <span
+              aria-hidden="true"
               className={`block text-body font-medium tabular-nums truncate mt-0.5 ${
                 value ? 'text-text' : 'text-text-3'
               }`}
@@ -76,9 +78,16 @@ export function DateField({
             min={min}
             max={max}
             disabled={disabled}
-            aria-label={`${label}: ${displayLabel}`}
             aria-invalid={Boolean(error) || undefined}
             aria-describedby={[errorId, helperId].filter(Boolean).join(' ') || undefined}
+            onClick={() => {
+              const el = inputRef.current as (HTMLInputElement & { showPicker?: () => void }) | null;
+              try {
+                el?.showPicker?.();
+              } catch {
+                // Browsers without showPicker or non-gesture calls fall back to native click
+              }
+            }}
             onChange={(e) => {
               if (e.target.value) {
                 onChange(e.target.value);

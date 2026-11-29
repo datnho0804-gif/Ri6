@@ -87,7 +87,7 @@ export function NumberStepper({
           <Minus className="w-5 h-5" aria-hidden="true" />
         </button>
 
-        <div className="flex-1 min-w-0 text-center px-0.5">
+        <div className="flex-1 min-w-0 text-center px-0.5" aria-live="polite" aria-atomic="true">
           <div className="text-title font-bold text-text tabular-nums leading-tight">
             {formatNumberVN(value, decimals)}
           </div>

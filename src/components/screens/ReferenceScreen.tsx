@@ -62,6 +62,7 @@ interface ReferenceScreenProps {
   trees: Tree[];
   lotA: Lot | null;
   logs: Log[];
+  onRecordSupplyPurchase?: (supplyId: string) => void;
 }
 
 type RefSubTab = 'protocols' | 'supplies' | 'ri6' | 'irrigation';
@@ -106,7 +107,12 @@ function formatM3(value: number): string {
  * - Ri6 physiological milestones calculator (mat-cua / xo-nhuy)
  * - Drip/sprinkler irrigation volume calculator with dynamic Lot A & individual tree counts
  */
-export function ReferenceScreen({ trees, lotA, logs }: ReferenceScreenProps) {
+export function ReferenceScreen({
+  trees,
+  lotA,
+  logs,
+  onRecordSupplyPurchase,
+}: ReferenceScreenProps) {
   const [subTab, setSubTab] = useState<RefSubTab>('protocols');
 
   return (
@@ -124,7 +130,9 @@ export function ReferenceScreen({ trees, lotA, logs }: ReferenceScreenProps) {
       />
 
       {subTab === 'protocols' && <ProtocolsSection logs={logs} />}
-      {subTab === 'supplies' && <SuppliesSection logs={logs} />}
+      {subTab === 'supplies' && (
+        <SuppliesSection logs={logs} onRecordSupplyPurchase={onRecordSupplyPurchase} />
+      )}
       {subTab === 'ri6' && <Ri6CalculatorSection trees={trees} />}
       {subTab === 'irrigation' && (
         <IrrigationCalculatorSection
@@ -137,7 +145,13 @@ export function ReferenceScreen({ trees, lotA, logs }: ReferenceScreenProps) {
   );
 }
 
-function SuppliesSection({ logs }: { logs: Log[] }) {
+function SuppliesSection({
+  logs,
+  onRecordSupplyPurchase,
+}: {
+  logs: Log[];
+  onRecordSupplyPurchase?: (supplyId: string) => void;
+}) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<SupplyFilter>('all');
 
@@ -287,6 +301,19 @@ function SuppliesSection({ logs }: { logs: Log[] }) {
                   <ShieldAlert className="w-4 h-4 text-warn shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{item.safetyNote}</span>
                 </div>
+
+                {onRecordSupplyPurchase && (
+                  <div className="pt-1 flex justify-end">
+                    <Button
+                      variant="tonal"
+                      leadingIcon={<Tag className="w-4 h-4" />}
+                      aria-label={`Ghi giá mua ${item.name}`}
+                      onClick={() => onRecordSupplyPurchase(item.id)}
+                    >
+                      Ghi giá mua
+                    </Button>
+                  </div>
+                )}
               </Card>
             );
           })}

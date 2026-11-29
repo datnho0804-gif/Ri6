@@ -1,6 +1,7 @@
 import { Brain, Check, Edit3, Info, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { LOT_A_ID } from '../../db/seed';
+import { AI_MEMORY } from '../../lib/agronomy';
 import {
   AI_MEMORY_CATEGORIES,
   AI_MEMORY_CATEGORY_LABEL,
@@ -202,10 +203,11 @@ export function AiMemoryManager({
             label="Nội dung ghi nhớ cho trợ lý AI"
             multiline
             rows={2}
+            maxLength={AI_MEMORY.maxLength}
             placeholder="Ví dụ: Góc vườn gần mương giữ ẩm lâu, mùa mưa tưới giảm nửa lượng"
             value={content}
             error={formError}
-            helperText="Tối đa 240 ký tự. App tự chặn chuỗi trông như token, API key hoặc mật khẩu."
+            helperText={`${content.length}/${AI_MEMORY.maxLength} ký tự. App tự chặn chuỗi trông như token, API key hoặc mật khẩu.`}
             onChange={(e) => {
               setContent(e.target.value);
               setFormError(undefined);
@@ -243,6 +245,7 @@ export function AiMemoryManager({
           <Card padding="md">
             <EmptyState
               illustration="durian"
+              headingLevel="h3"
               title="Chưa có ghi nhớ nào được lưu"
               description="Khi hỏi trợ lý AI, bạn có thể bấm 'Ghi nhớ' dưới các đề xuất, hoặc tự thêm kinh nghiệm vườn ở biểu mẫu trên."
             />
@@ -359,8 +362,10 @@ export function AiMemoryManager({
               label="Nội dung ghi nhớ"
               multiline
               rows={3}
+              maxLength={AI_MEMORY.maxLength}
               value={editing.content}
               error={editing.error}
+              helperText={`${editing.content.length}/${AI_MEMORY.maxLength} ký tự.`}
               onChange={(e) =>
                 setEditing((cur) =>
                   cur ? { ...cur, content: e.target.value, error: undefined } : null,

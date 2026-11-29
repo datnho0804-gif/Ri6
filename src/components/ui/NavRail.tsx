@@ -72,14 +72,17 @@ export function NavRail({
                 <Icon className="w-5.5 h-5.5" strokeWidth={2} aria-hidden="true" />
                 {badge > 0 && (
                   <span
-                    aria-label={`${badge} việc cần làm`}
+                    aria-hidden="true"
                     className="absolute right-1 -top-0.5 min-w-5 h-5 px-1.5 rounded-pill bg-danger text-on-primary text-badge font-bold tabular-nums flex items-center justify-center"
                   >
                     {badge > 99 ? '99+' : badge}
                   </span>
                 )}
               </span>
-              <span className="text-label font-semibold leading-tight text-center">{label}</span>
+              <span className="text-label font-semibold leading-tight text-center">
+                {label}
+                {badge > 0 && <span className="sr-only"> ({badge} việc cần làm)</span>}
+              </span>
             </button>
           );
         })}

@@ -163,6 +163,37 @@
   }
 }
 
+/* Skip link for keyboard users (WCAG 2.4.1 Bypass Blocks) */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 80;
+  padding: 0.75rem 1.25rem;
+  min-height: 3rem;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-body);
+  font-weight: 700;
+  box-shadow: var(--shadow-e2);
+}
+
+.skip-link:not(:focus-visible):not(:active) {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
 /* Tactile press feedback (DESIGN §6: scale(.98) + 8% press layer in 120ms) */
 .pressable {
   position: relative;
