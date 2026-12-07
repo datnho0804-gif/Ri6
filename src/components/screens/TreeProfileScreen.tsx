@@ -241,8 +241,9 @@ export function TreeProfileScreen({
         type="file"
         accept="image/*"
         capture="environment"
-        className="sr-only"
-        aria-label={`Chụp ảnh tuần cho ${tree.code}`}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="hidden"
         onChange={(e) => {
           void handlePhotoFileSelected(e.target.files?.[0]);
         }}
@@ -274,9 +275,15 @@ export function TreeProfileScreen({
             Lô {tree.lot}
             {tree.ageYears !== null ? ` · ${tree.ageYears} năm tuổi` : ''}
           </span>
-          <h2 className="text-display font-bold mt-2 leading-tight truncate">
-            {tree.label || tree.code}
-          </h2>
+          {embedded ? (
+            <h2 className="text-display font-bold mt-2 leading-tight truncate">
+              {tree.label || tree.code}
+            </h2>
+          ) : (
+            <h1 className="text-display font-bold mt-2 leading-tight truncate">
+              {tree.label || tree.code}
+            </h1>
+          )}
           <p className="text-caption opacity-95 mt-0.5 tabular-nums">
             {latestWeeklyPhoto
               ? `Ảnh tuần chụp ${formatRelativeDateVN(latestWeeklyPhoto.takenAt, today)} · ${formatShortDateVN(latestWeeklyPhoto.takenAt)}`
@@ -496,6 +503,7 @@ export function TreeProfileScreen({
             {treePhotos.length === 0 ? (
               <EmptyState
                 illustration="camera"
+                headingLevel={embedded ? 'h3' : 'h2'}
                 title="Chưa có ảnh nào cho cây này"
                 description="Chụp ảnh tán cây hằng tuần để theo dõi ra đọt, sâu bệnh và tự động đặt lại chu kỳ nhắc 7 ngày."
                 action={
@@ -576,6 +584,7 @@ export function TreeProfileScreen({
             <LogTimeline
               targetId={tree.id}
               allLogs={logs}
+              emptyHeadingLevel={embedded ? 'h3' : 'h2'}
               onAddLog={onOpenAddLog}
               onDeleteLog={onDeleteLog}
               onDeleteBatch={onDeleteBatch}
@@ -589,6 +598,7 @@ export function TreeProfileScreen({
             {forecastRows.length === 0 ? (
               <EmptyState
                 illustration="durian"
+                headingLevel={embedded ? 'h3' : 'h2'}
                 title="Chưa có ngày mắt cua hoặc xổ nhụy"
                 description="Nhập ngày mắt cua hoặc ngày xổ nhụy trong hồ sơ cây để app tự tính bảng mốc Kali, lên cơm và ngày thu hoạch Ri6."
                 action={

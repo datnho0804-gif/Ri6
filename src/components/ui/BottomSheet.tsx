@@ -130,7 +130,7 @@ function BottomSheetContent({
   const content = (
     <>
       <div
-        className="fixed inset-x-0 top-0 z-50 flex items-end justify-center bg-scrim animate-fade-in"
+        className="fixed inset-x-0 top-0 z-50 flex items-end justify-center bg-scrim overflow-hidden overscroll-contain animate-fade-in"
         style={{ bottom: `${viewportMetrics.bottomInset}px` }}
         onMouseDown={(e) => {
           if (e.target === e.currentTarget) {
@@ -149,7 +149,7 @@ function BottomSheetContent({
             transform: dragY > 0 ? `translateY(${dragY}px)` : undefined,
             transition: dragging ? 'none' : undefined,
           }}
-          className="sheet-panel w-full max-w-xl bg-bg rounded-t-xl shadow-sheet flex flex-col overflow-hidden focus:outline-none animate-sheet-enter"
+          className="sheet-panel w-full max-w-xl bg-bg rounded-t-xl shadow-sheet flex flex-col overflow-hidden overscroll-contain focus:outline-none animate-sheet-enter"
         >
           {/* Drag zone */}
           <div
@@ -175,11 +175,8 @@ function BottomSheetContent({
             </IconButton>
           </div>
 
-          {/* Scrollable form/detail body (tabIndex=0 for keyboard scrolling when content is read-only) */}
-          <div
-            tabIndex={0}
-            className="flex-1 overflow-y-auto overscroll-contain px-4 pb-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
-          >
+          {/* Scrollable form/detail body */}
+          <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-5">
             {children}
           </div>
 

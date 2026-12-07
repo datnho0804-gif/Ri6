@@ -82,6 +82,7 @@ export function LotADetailScreen({
   const [splitting, setSplitting] = useState(false);
 
   const [editOpen, setEditOpen] = useState(false);
+  const [editDirty, setEditDirty] = useState(false);
   const [stage, setStage] = useState<Stage | ''>(lotA.stage ?? '');
   const [note, setNote] = useState(lotA.note ?? '');
   const [capturing, setCapturing] = useState(false);
@@ -176,6 +177,7 @@ export function LotADetailScreen({
             onClick={() => {
               setStage(lotA.stage ?? '');
               setNote(lotA.note ?? '');
+              setEditDirty(false);
               setEditOpen(true);
             }}
           >
@@ -201,8 +203,9 @@ export function LotADetailScreen({
           type="file"
           accept="image/*"
           capture="environment"
-          className="sr-only"
-          aria-label="Chụp hoặc chọn ảnh Lô A"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="hidden"
           onChange={async (e) => {
             const file = e.target.files?.[0];
             if (!file) return;
@@ -216,8 +219,10 @@ export function LotADetailScreen({
         />
 
         {lotPhotos.length > 0 && (
-          <section className="space-y-2">
-            <h3 className="text-title font-bold text-text px-0.5">Ảnh Lô A</h3>
+          <section aria-labelledby="lota-photos-heading" className="space-y-2">
+            <h2 id="lota-photos-heading" className="text-title font-bold text-text px-0.5">
+              Ảnh Lô A
+            </h2>
             <div className="grid grid-cols-3 gap-2">
               {lotPhotos.map((p) => {
                 const thumb = thumbUrls.get(p.id);
@@ -268,11 +273,14 @@ export function LotADetailScreen({
           </section>
         )}
 
-        <section className="space-y-2">
-          <h3 className="text-title font-bold text-text px-0.5">Nhật ký chăm sóc Lô A</h3>
+        <section aria-labelledby="lota-logs-heading" className="space-y-2">
+          <h2 id="lota-logs-heading" className="text-title font-bold text-text px-0.5">
+            Nhật ký chăm sóc Lô A
+          </h2>
           <LogTimeline
             targetId={LOT_A_ID}
             allLogs={logs}
+            emptyHeadingLevel="h3"
             onAddLog={onOpenAddLog}
             onDeleteLog={onDeleteLog}
             onDeleteBatch={onDeleteBatch}
@@ -332,7 +340,11 @@ export function LotADetailScreen({
       <BottomSheet
         open={editOpen}
         title="Sửa thông tin Lô A"
-        onClose={() => setEditOpen(false)}
+        dirty={editDirty}
+        onClose={() => {
+          setEditDirty(false);
+          setEditOpen(false);
+        }}
         footer={({ requestClose }) => (
           <>
             <Button variant="text" onClick={requestClose}>
@@ -345,6 +357,7 @@ export function LotADetailScreen({
               onClick={async () => {
                 await onUpdateLotA({ stage: stage || null, note: note.trim() || undefined });
                 triggerHaptic(hapticsEnabled);
+                setEditDirty(false);
                 setEditOpen(false);
                 onNotify('Đã cập nhật thông tin Lô A.', 'ok');
               }}
@@ -359,14 +372,20 @@ export function LotADetailScreen({
             label="Giai đoạn hiện tại của Lô A"
             value={stage}
             options={STAGE_OPTIONS}
-            onChange={(e) => setStage(e.target.value as Stage | '')}
+            onChange={(e) => {
+              setStage(e.target.value as Stage | '');
+              setEditDirty(true);
+            }}
           />
           <TextField
             label="Ghi chú Lô A"
             multiline
             placeholder="Ví dụ: Tủ gốc dày 15 cm, 1 béc tưới cách gốc 45 cm"
             value={note}
-            onChange={(e) => setNote(e.target.value)}
+            onChange={(e) => {
+              setNote(e.target.value);
+              setEditDirty(true);
+            }}
           />
         </div>
       </BottomSheet>

@@ -23,11 +23,10 @@ const TONE_ICON_CLASSES: Record<SnackbarTone, string> = {
 
 /**
  * Material 3 Snackbar with high-contrast dark surface and optional "Hoàn tác" action (DESIGN §4 & §6).
- * Portaled to document.body at z-70 so toasts remain visible above BottomSheet (z-50) and Dialog (z-60).
+ * Portaled to document.body at z-70 with a persistent aria-live container so screen readers announce
+ * the first toast reliably and announcements still fire when #root is inert behind a modal.
  */
 export function Snackbar({ items, onDismiss }: SnackbarProps) {
-  if (items.length === 0) return null;
-
   const content = (
     <div
       aria-live="polite"

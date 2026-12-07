@@ -545,6 +545,7 @@ export function DesignShowcaseScreen({ onShowUndoSnackbar }: DesignShowcaseScree
 
         <EmptyState
           illustration="camera"
+          headingLevel="h3"
           title="Chưa có ảnh tuần nào"
           description="Chụp ảnh tán cây mỗi tuần để theo dõi ra đọt, rầy xanh và so sánh sự phát triển."
           action={

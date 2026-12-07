@@ -45,8 +45,8 @@ export function TextField(props: TextFieldProps) {
     disabled
       ? 'bg-surface-2 border border-dashed border-outline-strong text-text-2 cursor-not-allowed'
       : error
-        ? 'bg-surface border-2 border-danger focus-within:border-danger'
-        : 'bg-surface border border-outline-strong focus-within:border-2 focus-within:border-primary',
+        ? 'bg-surface border-2 border-danger focus-within:border-danger focus-within:outline-3 focus-within:outline-danger focus-within:outline-offset-2'
+        : 'bg-surface border border-outline-strong focus-within:border-2 focus-within:border-primary focus-within:outline-3 focus-within:outline-primary focus-within:outline-offset-2',
   ].join(' ');
 
   const labelClasses = [

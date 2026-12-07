@@ -717,6 +717,7 @@ export function SettingsScreen({
               suffix={
                 <IconButton
                   label={showToken ? 'Ẩn token GitHub' : 'Hiện token GitHub'}
+                  aria-pressed={showToken}
                   onClick={() => setShowToken((v) => !v)}
                   className="-mr-2"
                 >
@@ -754,7 +755,7 @@ export function SettingsScreen({
               <div id="auto-sync-label" className="text-body font-semibold text-text leading-snug">
                 Tự động đồng bộ &amp; đồng bộ nền
               </div>
-              <p className="text-caption text-text-3 leading-snug mt-0.5">
+              <p id="auto-sync-desc" className="text-caption text-text-3 leading-snug mt-0.5">
                 Tự đồng bộ khi mở app, quay lại màn hình, sau 30 giây kể từ thay đổi cuối và đẩy ngầm
                 khi có sóng trở lại.
               </p>
@@ -764,6 +765,7 @@ export function SettingsScreen({
               role="switch"
               aria-checked={autoSync}
               aria-labelledby="auto-sync-label"
+              aria-describedby="auto-sync-desc"
               onClick={() => {
                 void handleToggleAutoSync(!autoSync);
               }}
@@ -921,7 +923,7 @@ export function SettingsScreen({
               <div id="export-photos-label" className="text-body font-semibold text-text leading-snug">
                 Kèm ảnh cây khi xuất tệp
               </div>
-              <p className="text-caption text-text-3 leading-snug mt-0.5">
+              <p id="export-photos-desc" className="text-caption text-text-3 leading-snug mt-0.5">
                 Tệp xuất không bao giờ chứa GitHub token hay khóa API.
               </p>
             </div>
@@ -930,6 +932,7 @@ export function SettingsScreen({
               role="switch"
               aria-checked={includePhotosInExport}
               aria-labelledby="export-photos-label"
+              aria-describedby="export-photos-desc"
               onClick={() => setIncludePhotosInExport((v) => !v)}
               className="pressable min-w-14 min-h-12 px-1 flex items-center justify-center rounded-pill shrink-0"
             >
@@ -980,8 +983,9 @@ export function SettingsScreen({
               ref={importFileRef}
               type="file"
               accept="application/json,.json"
-              className="sr-only"
-              aria-label="Chọn tệp sao lưu JSON để nhập"
+              tabIndex={-1}
+              aria-hidden="true"
+              className="hidden"
               onChange={(e) => {
                 void handleSelectImportFile(e.target.files?.[0]);
               }}
@@ -1125,6 +1129,7 @@ export function SettingsScreen({
             suffix={
               <IconButton
                 label={showGeminiKey ? 'Ẩn Gemini API key' : 'Hiện Gemini API key'}
+                aria-pressed={showGeminiKey}
                 onClick={() => setShowGeminiKey((v) => !v)}
                 className="-mr-2"
               >
@@ -1232,7 +1237,7 @@ export function SettingsScreen({
               <div id="haptics-label" className="text-body font-semibold text-text leading-snug">
                 Rung nhẹ khi lưu thao tác
               </div>
-              <p className="text-caption text-text-3 leading-snug mt-0.5">
+              <p id="haptics-desc" className="text-caption text-text-3 leading-snug mt-0.5">
                 Phản hồi rung ngắn khi lưu nhật ký hoặc đánh dấu xong việc.
               </p>
             </div>
@@ -1241,6 +1246,7 @@ export function SettingsScreen({
               role="switch"
               aria-checked={hapticsEnabled}
               aria-labelledby="haptics-label"
+              aria-describedby="haptics-desc"
               onClick={() => onToggleHaptics(!hapticsEnabled)}
               className="pressable min-w-14 min-h-12 px-1 flex items-center justify-center rounded-pill shrink-0"
             >
@@ -1448,6 +1454,13 @@ export function SettingsScreen({
                   divider
                   title="Ảnh cây"
                   trailing={`+${pendingImport.counts.photos.added} mục (${pendingImport.photoBlobsCount} ảnh kèm)`}
+                />
+              )}
+              {pendingImport.counts.tasks.added + pendingImport.counts.tasks.updated > 0 && (
+                <ListItem
+                  divider
+                  title="Việc cần làm"
+                  trailing={`+${pendingImport.counts.tasks.added} mới · ${pendingImport.counts.tasks.updated} cập nhật`}
                 />
               )}
               {pendingImport.counts.aiMemories &&

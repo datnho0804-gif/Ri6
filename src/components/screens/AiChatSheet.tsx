@@ -593,6 +593,9 @@ function AiChatSheetInner({
                     <img
                       src={att.previewUrl}
                       alt={att.label}
+                      width={44}
+                      height={44}
+                      decoding="async"
                       className="w-11 h-11 rounded-xs object-cover shrink-0"
                     />
                     <IconButton
@@ -628,8 +631,9 @@ function AiChatSheetInner({
                   type="file"
                   accept="image/*"
                   multiple
-                  className="sr-only"
-                  aria-label="Chọn ảnh đính kèm gửi AI"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="hidden"
                   onChange={(e) => {
                     void handleAttachFiles(e.target.files);
                     e.target.value = '';
@@ -646,6 +650,7 @@ function AiChatSheetInner({
                 {targetId && treePhotos.length > 0 && (
                   <Button
                     variant="outlined"
+                    aria-expanded={treePickerOpen}
                     disabled={attachments.length >= MAX_ATTACHMENTS}
                     leadingIcon={<ImagePlus className="w-5 h-5" />}
                     onClick={() => setTreePickerOpen((v) => !v)}
@@ -689,6 +694,7 @@ function AiChatSheetInner({
             <div className="flex items-center gap-2">
               <Button
                 variant={historyOpen ? 'filled' : 'tonal'}
+                aria-expanded={historyOpen}
                 leadingIcon={<History className="w-5 h-5" />}
                 onClick={() => setHistoryOpen((v) => !v)}
               >
@@ -762,6 +768,10 @@ function AiChatSheetInner({
                         <img
                           src={thumb}
                           alt={PHOTO_KIND_LABEL[p.kind]}
+                          width={160}
+                          height={160}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full aspect-square object-cover"
                         />
                       ) : (
@@ -827,6 +837,7 @@ function AiChatSheetInner({
           {turns.length === 0 ? (
             <EmptyState
               illustration="durian"
+              headingLevel="h3"
               title="Hỏi trợ lý kỹ thuật Ri6"
               description="Hỏi bằng tiếng Việt về sâu bệnh, cắt tỉa, bón phân, tưới nước hoặc đính kèm tối đa 3 ảnh lá/tán. Trợ lý tự hiểu hồ sơ vườn, mùa vụ và nhật ký cây."
             />

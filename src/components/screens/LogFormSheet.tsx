@@ -46,6 +46,8 @@ export interface LogFormSheetProps {
   /** When provided, locks target to a single tree or LOT_A; otherwise opens batch multi-tree mode. */
   fixedTargetId?: string;
   fixedTargetLabel?: string;
+  /** Optional supply ID prefill from "Ghi giá mua" in Supplies Catalog (SPEC M4 [1.2]). */
+  initialSupplyId?: string;
   trees: Tree[];
   lotACount: number;
   existingLogs: Log[];
@@ -96,6 +98,23 @@ const FERT_SUPPLY_OPTIONS = [
   })),
 ];
 
+const OTHER_SUPPLY_OPTIONS = [
+  { value: '', label: '— Chọn vật tư từ danh mục (tùy chọn) —' },
+  ...filterSupplies({ category: 'vat_tu' }).map((s) => ({
+    value: s.id,
+    label: `${s.name} · ${s.brand} (${s.packaging.join(', ')})`,
+  })),
+];
+
+function inferFertKindFromSupplyId(id: string): FertKind | '' {
+  if (id === 'voi-dolomite') return 'voi-dolomite';
+  if (id === 'trichoderma') return 'huu-co-trichoderma';
+  if (id.includes('ure')) return 'dam-ure';
+  if (id.includes('npk')) return 'npk';
+  if (id === 'kali-phu-my' || id === 'canxi-bo') return 'khac';
+  return '';
+}
+
 export function LogFormSheet(props: LogFormSheetProps) {
   if (!props.open) return null;
   return <LogFormSheetContent {...props} />;
@@ -105,6 +124,7 @@ function LogFormSheetContent({
   onClose,
   fixedTargetId,
   fixedTargetLabel,
+  initialSupplyId,
   trees,
   lotACount,
   existingLogs,
@@ -114,21 +134,40 @@ function LogFormSheetContent({
 }: LogFormSheetProps) {
   const isBatchMode = !fixedTargetId;
   const lotBIds = trees.filter((t) => t.lot === 'B').map((t) => t.id);
+  const initialSupply = supplyById(initialSupplyId);
 
-  const [logType, setLogType] = useState<LogType>('bon-phan');
+  const [logType, setLogType] = useState<LogType>(() => {
+    if (initialSupply?.category === 'thuoc_bvtv') return 'phun-thuoc';
+    if (initialSupply?.category === 'vat_tu') return 'khac';
+    return 'bon-phan';
+  });
   const [selectedTreeIds, setSelectedTreeIds] = useState<string[]>(() =>
     isBatchMode ? lotBIds : [fixedTargetId],
   );
   const [includeLotA, setIncludeLotA] = useState(false);
 
   const [logDate, setLogDate] = useState<ISODate>(() => todayVN());
-  const [activeIngredient, setActiveIngredient] = useState('');
-  const [phiDays, setPhiDays] = useState(21);
-  const [fertilizerKind, setFertilizerKind] = useState<FertKind | ''>('');
-  const [supplyId, setSupplyId] = useState('');
+  const [activeIngredient, setActiveIngredient] = useState(() =>
+    initialSupply?.category === 'thuoc_bvtv'
+      ? initialSupply.moaGroup
+        ? `${initialSupply.activeIngredient} (${initialSupply.moaGroup})`
+        : initialSupply.activeIngredient
+      : '',
+  );
+  const [phiDays, setPhiDays] = useState(() =>
+    initialSupply?.category === 'thuoc_bvtv' && initialSupply.phiDays !== undefined
+      ? initialSupply.phiDays
+      : 21,
+  );
+  const [fertilizerKind, setFertilizerKind] = useState<FertKind | ''>(() =>
+    initialSupply?.category === 'phan_bon' ? inferFertKindFromSupplyId(initialSupply.id) : '',
+  );
+  const [supplyId, setSupplyId] = useState(() => initialSupply?.id ?? '');
   const [priceVndText, setPriceVndText] = useState('');
   const [soilPhText, setSoilPhText] = useState('5,8');
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(() =>
+    initialSupply?.category === 'vat_tu' ? `Mua ${initialSupply.name}` : '',
+  );
 
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -229,7 +268,8 @@ function LogFormSheetContent({
     setPhError(undefined);
     setPriceError(undefined);
 
-    const supportsSupply = logType === 'phun-thuoc' || logType === 'bon-phan';
+    const supportsSupply =
+      logType === 'phun-thuoc' || logType === 'bon-phan' || logType === 'khac';
     let parsedPrice: number | undefined;
     if (supportsSupply) {
       const priceRes = parsePriceVnd(priceVndText);
@@ -323,7 +363,11 @@ function LogFormSheetContent({
           : `Lưu cho ${selectedTreeIds.length} cây`;
 
   const phiEndDate = phiEnd({ date: logDate, phiDays }) ?? logDate;
-  const options = isBatchMode ? BATCH_LOG_OPTIONS : SINGLE_LOG_OPTIONS;
+  const options = isBatchMode
+    ? initialSupply?.category === 'vat_tu'
+      ? [...BATCH_LOG_OPTIONS, { id: 'khac' as LogType, label: 'Vật tư / Khác', icon: Ellipsis }]
+      : BATCH_LOG_OPTIONS
+    : SINGLE_LOG_OPTIONS;
 
   const limeViolations = pendingBatch?.limeViolations ?? null;
   const canSkipViolators =
@@ -370,8 +414,14 @@ function LogFormSheetContent({
           )}
 
           <div>
-            <p className="text-label font-semibold text-text-2 mb-2">Loại công việc</p>
-            <div className={`grid gap-2 ${isBatchMode ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
+            <p id="log-type-group-label" className="text-label font-semibold text-text-2 mb-2">
+              Loại công việc
+            </p>
+            <div
+              role="group"
+              aria-labelledby="log-type-group-label"
+              className={`grid gap-2 ${isBatchMode ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}
+            >
               {options.map(({ id, label, icon: Icon }) => (
                 <TypeTile
                   key={id}
@@ -395,8 +445,14 @@ function LogFormSheetContent({
 
           {isBatchMode && (
             <div className="space-y-2">
-              <p className="text-label font-semibold text-text-2">Áp dụng cho</p>
-              <div className="flex flex-wrap gap-2">
+              <p id="log-target-group-label" className="text-label font-semibold text-text-2">
+                Áp dụng cho
+              </p>
+              <div
+                role="group"
+                aria-labelledby="log-target-group-label"
+                className="flex flex-wrap gap-2"
+              >
                 <Chip variant="filter" selected={allLotBSelected} onClick={toggleAllLotB}>
                   Tất cả Lô B · {lotBIds.length} cây
                 </Chip>
@@ -413,6 +469,7 @@ function LogFormSheetContent({
                 </Chip>
                 <Chip
                   variant="suggestion"
+                  aria-expanded={showIndividualPicker}
                   selected={showIndividualPicker}
                   onClick={() => setShowIndividualPicker((v) => !v)}
                 >
@@ -580,6 +637,34 @@ function LogFormSheetContent({
                 value={logDate}
                 onChange={(next) => {
                   setLogDate(next);
+                  setDirty(true);
+                }}
+              />
+            </div>
+          )}
+
+          {logType === 'khac' && (
+            <div className="space-y-3">
+              <SelectField
+                label="Vật tư trong danh mục (tùy chọn)"
+                value={supplyId}
+                options={OTHER_SUPPLY_OPTIONS}
+                helperText="Chọn vật tư (béc tưới, máy đo pH, túi bao trái, kéo cắt…) để ghi nhận giá mua thực tế."
+                onChange={(e) => {
+                  setSupplyId(e.target.value);
+                  setDirty(true);
+                }}
+              />
+              <TextField
+                label="Giá mua (đ)"
+                inputMode="numeric"
+                placeholder="Ví dụ: 350000"
+                value={priceVndText}
+                error={priceError}
+                helperText="Tùy chọn — app sẽ ưu tiên dùng giá vườn mua trong mục Vật tư và trợ lý AI."
+                onChange={(e) => {
+                  setPriceVndText(e.target.value);
+                  setPriceError(undefined);
                   setDirty(true);
                 }}
               />
